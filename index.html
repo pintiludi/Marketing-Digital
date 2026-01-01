@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Diagnóstico Estratégico de Vendas</title>
+
+<style>
+:root {
+  --bg: #05070d;
+  --card: #0f172a;
+  --accent: #22c55e;
+  --text: #e5e7eb;
+  --muted: #9ca3af;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Inter, Arial, Helvetica, sans-serif;
+  background: radial-gradient(circle at top, #0f172a, #020617);
+  color: var(--text);
+}
+
+.container {
+  max-width: 760px;
+  margin: auto;
+  padding: 60px 24px;
+  animation: fadeIn 0.6s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card {
+  background: linear-gradient(180deg, #0f172a, #020617);
+  border-radius: 22px;
+  padding: 44px;
+  box-shadow: 0 30px 80px rgba(0,0,0,0.8);
+}
+
+.badge {
+  display: inline-block;
+  background: rgba(34,197,94,0.15);
+  color: var(--accent);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+h1 { font-size: 36px; line-height: 1.2; }
+h2 { font-size: 26px; }
+
+p {
+  line-height: 1.7;
+  color: var(--muted);
+  font-size: 17px;
+}
+
+button {
+  width: 100%;
+  padding: 18px;
+  margin-top: 14px;
+  border-radius: 14px;
+  border: none;
+  background: linear-gradient(135deg, #22c55e, #4ade80);
+  color: #052e16;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(34,197,94,0.35);
+}
+
+.option {
+  background: #020617;
+  border: 1px solid #1f2937;
+}
+
+.hidden { display: none; }
+
+/* PROGRESS BAR */
+.progress-wrap {
+  width: 100%;
+  height: 10px;
+  background: #020617;
+  border-radius: 999px;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #22c55e, #4ade80);
+  transition: width 0.4s ease;
+}
+
+.footer {
+  text-align: center;
+  font-size: 13px;
+  color: #6b7280;
+  margin-top: 36px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HOME -->
+<div class="container" id="home">
+  <div class="card">
+    <span class="badge">Diagnóstico Estratégico Gratuito</span>
+    <h1>Analisamos o que está travando suas vendas no digital</h1>
+    <p>
+      Este diagnóstico rápido é usado para identificar exatamente
+      qual estratégia você deve aplicar para vender com mais consistência
+      no seu momento atual.
+    </p>
+    <button onclick="startQuiz()">Iniciar Diagnóstico</button>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div class="container hidden" id="quiz">
+  <div class="card">
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <span class="badge" id="progressText">Pergunta 1 de 4</span>
+    <h2 id="question"></h2>
+    <div id="options"></div>
+  </div>
+</div>
+
+<!-- RESULTADO -->
+<div class="container hidden" id="result">
+  <div class="card">
+    <span class="badge">Diagnóstico Concluído</span>
+    <h1 id="resultTitle"></h1>
+    <p id="resultText"></p>
+    <button id="resultButton">Acessar Estratégia Recomendada</button>
+    <div class="footer">
+      Diagnóstico baseado em padrões reais de negócios digitais.
+    </div>
+  </div>
+</div>
+
+<script>
+const questions = [
+  {
+    q: "Qual descreve melhor seu momento atual?",
+    options: ["Nunca vendi no digital", "Já tentei vender", "Já vendo, mas pouco"]
+  },
+  {
+    q: "Qual é hoje seu maior bloqueio?",
+    options: ["Não sei por onde começar", "Tenho tráfego, mas não converte", "Quero escalar"]
+  },
+  {
+    q: "Você pode investir dinheiro agora?",
+    options: ["Não", "Pouco", "Sim"]
+  },
+  {
+    q: "Você prefere crescimento rápido ou sustentável?",
+    options: ["Sustentável", "Rápido"]
+  }
+];
+
+let step = 0;
+let answers = [];
+
+function startQuiz() {
+  home.classList.add("hidden");
+  quiz.classList.remove("hidden");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  question.innerText = questions[step].q;
+  progressText.innerText = `Pergunta ${step+1} de ${questions.length}`;
+  progressBar.style.width = `${((step) / questions.length) * 100}%`;
+
+  options.innerHTML = "";
+  questions[step].options.forEach(opt => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.innerText = opt;
+    btn.onclick = () => answer(opt);
+    options.appendChild(btn);
+  });
+}
+
+function answer(opt) {
+  answers.push(opt);
+  step++;
+  if (step < questions.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  quiz.classList.add("hidden");
+  result.classList.remove("hidden");
+  progressBar.style.width = "100%";
+
+  let title, text, link;
+
+  if (answers.includes("Nunca vendi no digital") || answers.includes("Não sei por onde começar")) {
+    title = "Você precisa de uma base sólida de vendas";
+    text = "O diagnóstico mostra que pular etapas está travando seus resultados. Um funil estruturado é o próximo passo lógico para você começar a vender.";
+    link = "https://pay.kiwify.com.br/mR9Xenp";
+  } else if (answers.includes("Tenho tráfego, mas não converte")) {
+    title = "O gargalo está na sua comunicação";
+    text = "Você já tem atenção, mas não persuasão. Ajustar sua copy pode multiplicar seus resultados sem aumentar tráfego.";
+    link = "https://pay.kiwify.com.br/H6HfaVP";
+  } else if (answers.includes("Não")) {
+    title = "Tráfego orgânico é seu melhor caminho agora";
+    text = "Sem investimento inicial, o crescimento orgânico é a estratégia mais inteligente para construir autoridade e vendas.";
+    link = "https://pay.kiwify.com.br/2McTuAL";
+  } else {
+    title = "Você está pronto para escalar com tráfego pago";
+    text = "Seu perfil mostra maturidade para acelerar resultados com anúncios bem estruturados e previsíveis.";
+    link = "https://pay.kiwify.com.br/Ue2754Z";
+  }
+
+  resultTitle.innerText = title;
+  resultText.innerText = text;
+  resultButton.onclick = () => window.location.href = link;
+}
+</script>
+
+</body>
+</html>
